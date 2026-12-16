@@ -10,14 +10,19 @@
 Your agent can run code in throwaway sandboxes, build images, and manage<br>
 Compose, Kubernetes and Linux machines, all through one MCP server.
 
+![Status](https://img.shields.io/badge/status-beta-D2571F)
 ![Rust](https://img.shields.io/badge/Rust-2024-B7410E?logo=rust&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-stdio-1B2733)
 ![Tools](https://img.shields.io/badge/tools-26-E3A72F)
 ![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-6B7A8C)
+[![License](https://img.shields.io/badge/license-Apache--2.0-1B2733)](LICENSE)
 
 [Get started](#get-started) · [Tools](#tools) · [Security](#security) · [How it works](#how-it-works) · [Development](#development)
 
 </div>
+
+> [!NOTE]
+> **kiri-mcp is in beta.** It has been tested against a simulated Kiri, not yet against a real installation, so expect rough edges and changes. Kiri itself is also [in beta](https://runkiri.com/). Please [report problems](https://github.com/ncholis/kiri-mcp/issues).
 
 ---
 
@@ -241,6 +246,10 @@ src/
 ├── containers.rs     list, manage, logs
 └── output.rs         output shortening
 ```
+
+## License
+
+[Apache-2.0](LICENSE), copyright 2026 ncholis. The licence does not cover the logo or the name "Kiri".
 
 ---
 

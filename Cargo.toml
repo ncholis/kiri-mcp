@@ -3,6 +3,8 @@ name = "kiri-mcp"
 version = "0.1.0"
 edition = "2024"
 description = "MCP server that connects AI coding agents to the Kiri container runtime"
+license = "Apache-2.0"
+repository = "https://github.com/ncholis/kiri-mcp"
 
 [dependencies]
 anyhow = "1.0.105"
