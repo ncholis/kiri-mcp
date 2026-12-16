@@ -7,6 +7,9 @@ pub const MAX_CHARS: usize = 4000;
 /// `MAX_CHARS`, so the cut made here never shows outside the omitted middle.
 const KEEP_BYTES: usize = MAX_CHARS * 4;
 
+/// Part of `MAX_CHARS` set aside for the status line and the headings.
+const STATUS_CHARS: usize = 150;
+
 /// Room for the "bytes omitted" line.
 const MARKER_CHARS: usize = 50;
 
@@ -47,9 +50,21 @@ impl Capture {
     }
 }
 
+/// The result of a command, in at most `MAX_CHARS` characters.
+pub fn report(status: &str, stdout: &Capture, stderr: &Capture) -> String {
+    let (stdout, stderr) = render_pair(stdout, stderr, MAX_CHARS - STATUS_CHARS);
+    let mut text = status.to_owned();
+    for (name, output) in [("stdout", stdout), ("stderr", stderr)] {
+        if !output.is_empty() {
+            text.push_str(&format!("\n--- {name} ---\n{output}"));
+        }
+    }
+    text
+}
+
 /// Renders stdout and stderr within `limit` characters together. Each is sure
 /// of half; what one does not use goes to the other.
-pub fn render_pair(stdout: &Capture, stderr: &Capture, limit: usize) -> (String, String) {
+fn render_pair(stdout: &Capture, stderr: &Capture, limit: usize) -> (String, String) {
     let share = |other: &Capture| (limit / 2).max(limit.saturating_sub(other.chars()));
     (stdout.render(share(stderr)), stderr.render(share(stdout)))
 }

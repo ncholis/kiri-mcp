@@ -18,7 +18,7 @@ use serde::Deserialize;
 
 use crate::{
     connection::connect,
-    output::{Capture, MAX_CHARS, render_pair},
+    output::{Capture, report},
 };
 
 const SESSION_LABEL: &str = "kiri-mcp.session";
@@ -28,9 +28,6 @@ const PIDS_LIMIT: i64 = 256;
 // 6 MB is the smallest limit the Docker API accepts; 0 would mean unlimited.
 const MEMORY_MB: std::ops::RangeInclusive<u32> = 6..=8192;
 const TIMEOUT_SECS: std::ops::RangeInclusive<u32> = 1..=600;
-
-/// Part of `MAX_CHARS` set aside for the status line and the headings.
-const STATUS_CHARS: usize = 150;
 
 #[derive(Deserialize, JsonSchema)]
 pub struct SandboxParams {
@@ -199,14 +196,7 @@ async fn run(docker: &Docker, id: &str, params: &SandboxParams) -> Result<String
         Ok(status) => status?,
         Err(_) => format!("timed out after {} s, killed", params.timeout_secs),
     };
-    let (stdout, stderr) = render_pair(&stdout, &stderr, MAX_CHARS - STATUS_CHARS);
-    let mut text = status;
-    for (name, output) in [("stdout", stdout), ("stderr", stderr)] {
-        if !output.is_empty() {
-            text.push_str(&format!("\n--- {name} ---\n{output}"));
-        }
-    }
-    Ok(text)
+    Ok(report(&status, &stdout, &stderr))
 }
 
 async fn exit_status(docker: &Docker, id: &str, memory_mb: u32) -> Result<String> {

@@ -37,6 +37,10 @@ pub enum Action {
     Start,
     Stop,
     Restart,
+    /// Stop at once, without letting the process clean up.
+    Kill,
+    Pause,
+    Unpause,
     /// Delete the container. It must be stopped first.
     Remove,
 }
@@ -108,6 +112,18 @@ pub async fn manage(docker: &Docker, params: ManageParams) -> Result<String> {
         Action::Restart => {
             docker.restart_container(name, None).await?;
             "restarted"
+        }
+        Action::Kill => {
+            docker.kill_container(name, None).await?;
+            "killed"
+        }
+        Action::Pause => {
+            docker.pause_container(name).await?;
+            "paused"
+        }
+        Action::Unpause => {
+            docker.unpause_container(name).await?;
+            "unpaused"
         }
         Action::Remove => {
             docker.remove_container(name, None).await?;
