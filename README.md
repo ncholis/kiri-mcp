@@ -5,27 +5,27 @@
   <img src="assets/banner-light.svg" alt="kiri-mcp" width="560">
 </picture>
 
-### Colokkan AI coding agent ke container runtime Kiri
+### Plug your AI coding agent into the Kiri container runtime
 
-Agent Anda bisa menjalankan kode di sandbox sekali pakai, membangun image,<br>
-mengelola Compose, Kubernetes, dan mesin Linux, semuanya lewat satu server MCP.
+Your agent can run code in throwaway sandboxes, build images, and manage<br>
+Compose, Kubernetes and Linux machines, all through one MCP server.
 
 ![Rust](https://img.shields.io/badge/Rust-2024-B7410E?logo=rust&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-stdio-1B2733)
 ![Tools](https://img.shields.io/badge/tools-26-E3A72F)
 ![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-6B7A8C)
 
-[Mulai](#mulai) · [Tools](#tools) · [Keamanan](#keamanan) · [Cara kerja](#cara-kerja) · [Pengembangan](#pengembangan)
+[Get started](#get-started) · [Tools](#tools) · [Security](#security) · [How it works](#how-it-works) · [Development](#development)
 
 </div>
 
 ---
 
-Tanya agent Anda seperti biasa:
+Ask your agent as you normally would:
 
-> Coba jalankan skrip ini di Python 3.13 tanpa akses internet.
+> Run this script on Python 3.13 without internet access.
 
-Agent memanggil `sandbox_exec`, dan container-nya sudah terhapus saat jawabannya sampai:
+The agent calls `sandbox_exec`, and the container is already gone when the answer arrives:
 
 ```jsonc
 { "image": "python:3.13-alpine", "command": "python -c 'print(sum(range(10)))'" }
@@ -37,19 +37,19 @@ exit code: 0
 45
 ```
 
-Container di Kiri mulai dan selesai dalam sekitar 2,5 ms lewat Docker API ([angka dari proyek Kiri](https://github.com/libracoder/kiri#readme)), jadi satu container untuk setiap perintah tetap terasa ringan.
+A container on Kiri starts and exits in about 2.5 ms through the Docker API ([the Kiri project's own figure](https://github.com/libracoder/kiri#readme)), so a fresh container for every command still feels light.
 
-## Mulai
+## Get started
 
-**1. Pasang [Kiri](https://github.com/libracoder/kiri) dan pastikan berjalan.**
+**1. Install [Kiri](https://github.com/libracoder/kiri) and make sure it is running.**
 
-**2. Pasang server ini** (butuh [Rust](https://rustup.rs)), dari folder repo:
+**2. Install this server** (needs [Rust](https://rustup.rs)):
 
 ```sh
-cargo install --path .
+cargo install --git https://github.com/ncholis/kiri-mcp
 ```
 
-**3. Daftarkan di client MCP Anda.** Untuk Claude Desktop, Cursor, `.mcp.json` milik Claude Code, dan client lain dengan format `mcpServers`:
+**3. Add it to your MCP client.** For Claude Desktop, Cursor, Claude Code's `.mcp.json` and other clients that use the `mcpServers` format:
 
 ```json
 {
@@ -61,189 +61,189 @@ cargo install --path .
 }
 ```
 
-Atau lewat CLI Claude Code:
+Or with the Claude Code CLI:
 
 ```sh
 claude mcp add kiri -- kiri-mcp
 ```
 
 <details>
-<summary>Client tidak menemukan <code>kiri-mcp</code> atau <code>kiri</code>?</summary>
+<summary>Your client cannot find <code>kiri-mcp</code> or <code>kiri</code>?</summary>
 
 <br>
 
-Aplikasi desktop sering berjalan dengan `PATH` yang pendek. Isi path lengkapnya:
+Desktop apps often run with a short `PATH`. Give the full paths instead:
 
 ```json
 {
   "mcpServers": {
     "kiri": {
-      "command": "C:\\Users\\nama\\.cargo\\bin\\kiri-mcp.exe",
+      "command": "C:\\Users\\name\\.cargo\\bin\\kiri-mcp.exe",
       "env": {
-        "KIRI_BIN": "C:\\path\\ke\\kiri.exe"
+        "KIRI_BIN": "C:\\path\\to\\kiri.exe"
       }
     }
   }
 }
 ```
 
-| Variabel | Fungsi |
+| Variable | Purpose |
 |---|---|
-| `KIRI_BIN` | Path lengkap perintah `kiri` |
-| `DOCKER_HOST` | Endpoint cadangan jika socket Kiri tidak ditemukan |
+| `KIRI_BIN` | Full path of the `kiri` command |
+| `DOCKER_HOST` | Fallback endpoint when Kiri's socket is not found |
 
 </details>
 
 ## Tools
 
-### Container
+### Containers
 
-| Tool | Fungsi |
+| Tool | What it does |
 |---|---|
-| `sandbox_exec` | Menjalankan satu perintah di container baru, lalu menghapusnya |
-| `run_container` | Menjalankan layanan di latar belakang, dengan port, volume, env, dan batas sumber daya |
-| `exec_in_container` | Menjalankan perintah di container yang sedang berjalan |
-| `list_containers` | Daftar container dengan status dan port |
-| `container_logs` | Baris log terakhir |
-| `manage_container` | Start, stop, restart, kill, pause, unpause, hapus |
-| `modify_container` | Ganti nama, atau ubah batas memori, CPU, dan kebijakan restart |
-| `copy_files` | Menyalin file antara komputer Anda dan container |
+| `sandbox_exec` | Run one command in a new container, then delete the container |
+| `run_container` | Run a service in the background, with ports, volumes, environment and resource limits |
+| `exec_in_container` | Run a command in a running container |
+| `list_containers` | List containers with their status and ports |
+| `container_logs` | Show the last log lines |
+| `manage_container` | Start, stop, restart, kill, pause, unpause, remove |
+| `modify_container` | Rename, or change the memory limit, CPU limit and restart policy |
+| `copy_files` | Copy files between your computer and a container |
 
-### Image, jaringan, dan volume
+### Images, networks and volumes
 
-| Tool | Fungsi |
+| Tool | What it does |
 |---|---|
-| `build_image` | Membangun image dari Dockerfile |
-| `manage_image` | Pull, push, tag, hapus, commit, save, load |
-| `search_images` | Mencari image di Docker Hub |
-| `scan_image` | Mencari kerentanan yang sudah dikenal di image |
-| `manage_network` | Buat, hapus, sambungkan, putuskan |
-| `manage_volume` | Buat dan hapus volume |
-| `list_resources` | Daftar image, jaringan, volume, mesin, dan proyek Compose |
-| `inspect` | Konfigurasi, statistik, proses, perubahan file, port, dan riwayat image |
-| `prune` | Menghapus semua yang tidak terpakai |
+| `build_image` | Build an image from a Dockerfile |
+| `manage_image` | Pull, push, tag, remove, commit, save, load |
+| `search_images` | Search Docker Hub |
+| `scan_image` | Find known vulnerabilities in an image |
+| `manage_network` | Create, remove, connect, disconnect |
+| `manage_volume` | Create and remove volumes |
+| `list_resources` | List images, networks, volumes, machines and Compose projects |
+| `inspect` | Configuration, stats, processes, file changes, ports and image history |
+| `prune` | Delete everything that is unused |
 
-### Compose, Kubernetes, dan mesin Linux
+### Compose, Kubernetes and Linux machines
 
-| Tool | Fungsi |
+| Tool | What it does |
 |---|---|
 | `compose` | Up, down, ps, logs, start, stop, restart, build, pull |
-| `kubernetes` | Cluster satu node milik Kiri: status, start, stop, hapus |
-| `machine` | Mesin Linux: buat, jalankan perintah, start, stop, restart, hapus |
+| `kubernetes` | Kiri's single-node cluster: status, start, stop, delete |
+| `machine` | Linux machines: create, run commands, start, stop, restart, delete |
 
-### Kiri
+### Kiri itself
 
-| Tool | Fungsi |
+| Tool | What it does |
 |---|---|
-| `kiri_status` | Status engine, versi, `doctor`, log, pemakaian disk, dan pengaturan |
-| `engine` | Start, stop, restart, dan mengembalikan ruang disk |
-| `configure` | Domain lokal, proxy, registry, alamat jaringan, builder, Kubernetes, VM |
-| `share` | Membuka port lokal atau container ke internet lewat Kiri Share |
-| `usb` | Menyambungkan perangkat USB ke container (beta) |
-| `import_resources` | Memindahkan image, volume, dan container dari OrbStack atau Docker Desktop |
+| `kiri_status` | Engine state, version, `doctor`, logs, disk usage and settings |
+| `engine` | Start, stop, restart, and reclaim disk space |
+| `configure` | Local domains, proxy, registries, network addresses, builder, Kubernetes, VM |
+| `share` | Put a local port or a container on the internet with Kiri Share |
+| `usb` | Attach USB devices to containers (beta) |
+| `import_resources` | Bring images, volumes and containers over from OrbStack or Docker Desktop |
 
 <details>
-<summary>Yang sengaja tidak tersedia</summary>
+<summary>Left out on purpose</summary>
 
 <br>
 
-- `login` ke registry atau Kiri Share, supaya kata sandi tidak lewat agent. Jalankan sendiri di terminal.
-- Perintah interaktif: `attach`, shell, dan jendela `kiri ui`.
-- Perintah yang tidak berhenti sendiri, seperti `events`.
-- Memasang pembaruan Kiri dan plugin. Agent hanya bisa memeriksa apakah ada versi baru.
-- `kiri bench`, `kiri node`, dan perintah internal seperti `daemon` dan `raw`.
+- Signing in to a registry or Kiri Share, so that no password passes through the agent. Do this yourself in a terminal.
+- Interactive commands: `attach`, shells and the `kiri ui` window.
+- Commands that never end on their own, such as `events`.
+- Installing Kiri updates and plugins. The agent can only check for a new version.
+- `kiri bench`, `kiri node`, and internal commands such as `daemon` and `raw`.
 
 </details>
 
-## Keamanan
+## Security
 
-`sandbox_exec` dibatasi sejak awal:
+`sandbox_exec` is restricted from the start:
 
-| Batas | Default | Rentang |
+| Limit | Default | Range |
 |---|---|---|
-| Jaringan | mati | `network: true` memakai bridge |
-| Memori | 256 MB, tanpa swap tambahan | 6 sampai 8192 MB |
-| Waktu | 30 detik | 1 sampai 600 detik |
-| Proses | 256 | tetap |
-| `no-new-privileges` | aktif | tetap |
-| Folder komputer Anda | tidak ada yang di-mount | tetap |
+| Network | off | `network: true` uses the bridge network |
+| Memory | 256 MB, no extra swap | 6 to 8192 MB |
+| Time | 30 seconds | 1 to 600 seconds |
+| Processes | 256 | fixed |
+| `no-new-privileges` | on | fixed |
+| Folders of your computer | none mounted | fixed |
 
 > [!WARNING]
-> Batas itu hanya berlaku untuk `sandbox_exec`. Tool lain setara dengan akses ke socket Docker: `run_container` bisa me-mount folder komputer Anda, `copy_files` bisa menimpa file, dan `share` bisa membuka layanan lokal ke internet. Izinkan otomatis hanya tool yang Anda percayakan ke agent.
+> These limits apply to `sandbox_exec` only. The other tools amount to access to the Docker socket: `run_container` can mount folders of your computer, `copy_files` can overwrite files, and `share` can open a local service to the internet. Allow automatically only the tools you trust your agent with.
 
-Saran izin di client MCP Anda:
+Suggested permissions in your MCP client:
 
-| Izin | Tool |
+| Permission | Tools |
 |---|---|
-| Aman diizinkan otomatis (hanya membaca) | `list_containers`, `container_logs`, `list_resources`, `inspect`, `kiri_status`, `search_images` |
-| Terserah Anda | `sandbox_exec` (agent bisa meminta `network: true`), `scan_image` |
-| Minta persetujuan setiap kali | semua yang lain, terutama `share`, `prune`, `configure`, `run_container`, dan `copy_files` |
+| Fine to allow automatically (read-only) | `list_containers`, `container_logs`, `list_resources`, `inspect`, `kiri_status`, `search_images` |
+| Up to you | `sandbox_exec` (the agent can ask for `network: true`), `scan_image` |
+| Ask every time | everything else, above all `share`, `prune`, `configure`, `run_container` and `copy_files` |
 
-`inspect` dan `container_logs` bisa memperlihatkan rahasia yang tersimpan di variabel lingkungan atau log.
+`inspect` and `container_logs` can reveal secrets kept in environment variables or logs.
 
-## Cara kerja
+## How it works
 
 ```mermaid
 flowchart LR
-    A[AI agent] <-->|MCP, stdio| B[kiri-mcp]
-    B -->|Docker API| C[Engine Kiri]
-    B -->|perintah kiri| D[kiri CLI]
+    A[AI agent] <-->|MCP over stdio| B[kiri-mcp]
+    B -->|Docker API| C[Kiri engine]
+    B -->|kiri commands| D[kiri CLI]
     D --> C
-    C --> E[Container]
+    C --> E[Containers]
 ```
 
-- `sandbox_exec`, `list_containers`, `container_logs`, dan `manage_container` memakai Docker API langsung, tanpa proses tambahan.
-- Tool lainnya memanggil perintah `kiri` dengan argumen bertipe, tanpa shell.
-- Output maksimal 4000 karakter. Bagian tengah yang dipotong, jadi awal dan akhirnya tetap terlihat.
+- `sandbox_exec`, `list_containers`, `container_logs` and `manage_container` use the Docker API directly, with no extra process.
+- The other tools call the `kiri` command with typed arguments, never through a shell.
+- Container and command output is limited to 4000 characters. The middle is cut, so the start and the end stay visible.
 
-### Deteksi socket
+### Finding the socket
 
-Endpoint dicoba berurutan pada setiap panggilan, dan yang pertama menjawab dipakai:
+The endpoints are tried in order on every call, and the first one that answers is used:
 
-| Urutan | macOS dan Linux | Windows |
+| Order | macOS and Linux | Windows |
 |---|---|---|
 | 1 | `~/.kiri/run/docker.sock` | `npipe:////./pipe/kiri` |
-| 2 | `/run/kiri/docker.sock` (daemon sebagai root) | |
-| 3 | `DOCKER_HOST`, atau `/var/run/docker.sock` | `DOCKER_HOST`, atau `npipe:////./pipe/docker_engine` |
+| 2 | `/run/kiri/docker.sock` (daemon running as root) | |
+| 3 | `DOCKER_HOST`, or else `/var/run/docker.sock` | `DOCKER_HOST`, or else `npipe:////./pipe/docker_engine` |
 
-Jika Kiri mati tetapi Docker lain menjawab di urutan terakhir, keempat tool Docker API berjalan di sana. `DOCKER_HOST` mendukung `unix://`, `npipe://`, `tcp://`, dan `http://`, tanpa TLS atau SSH.
+If Kiri is stopped but another Docker engine answers at the last step, the four Docker API tools run there. `DOCKER_HOST` supports `unix://`, `npipe://`, `tcp://` and `http://`, without TLS or SSH.
 
-Jika tidak ada yang menjawab, agent menerima daftar endpoint yang dicoba. Jalankan `kiri start`, lalu ulangi; server MCP tidak perlu di-restart.
+If nothing answers, the agent gets the list of endpoints that were tried. Run `kiri start` and try again; the MCP server does not need a restart.
 
-### Membersihkan sisa
+### Cleaning up
 
-Sandbox dihapus setelah selesai, timeout, dibatalkan, atau server ditutup (sampai sekitar 5 detik setelah stdin ditutup). Share juga berhenti saat server ditutup.
+Sandboxes are deleted when they finish, time out or are cancelled, and when the server closes (up to about 5 seconds after stdin closes). Shares also stop when the server closes.
 
-Jika server dimatikan paksa (SIGKILL, atau Task Manager di Windows), sandbox dan share yang sedang berjalan bisa tertinggal. Cari sandbox dengan:
+If the server is killed by force (SIGKILL, or Task Manager on Windows), running sandboxes and shares can be left behind. Find sandboxes with:
 
 ```sh
 kiri ps -a --filter label=kiri-mcp.session
 ```
 
-Untuk share, hentikan proses `kiri share` yang tersisa.
+For shares, end any `kiri share` process that is still running.
 
-## Pengembangan
+## Development
 
 ```sh
-cargo test                # tanpa Kiri
-cargo test -- --ignored   # dengan Kiri yang sedang berjalan
+cargo test                # without Kiri
+cargo test -- --ignored   # with Kiri running
 ```
 
 ```text
 src/
-├── main.rs           start dan shutdown
-├── server.rs         definisi tool MCP
-├── commands.rs       parameter tool dan argumen kiri
-├── cli.rs            menjalankan perintah kiri
-├── share.rs          share yang sedang aktif
-├── connection.rs     deteksi endpoint Kiri
+├── main.rs           startup and shutdown
+├── server.rs         MCP tool definitions
+├── commands.rs       tool parameters and kiri arguments
+├── cli.rs            runs kiri commands
+├── share.rs          active shares
+├── connection.rs     finds the Kiri endpoint
 ├── sandbox.rs        sandbox_exec
 ├── containers.rs     list, manage, logs
-└── output.rs         pemotongan output
+└── output.rs         output shortening
 ```
 
 ---
 
 <div align="center">
-<sub>Proyek komunitas, tidak berafiliasi dengan atau didukung oleh proyek Kiri.<br>Nama "Kiri" milik <a href="https://github.com/libracoder/kiri">proyek Kiri</a>. Logo kiri-mcp diadaptasi dari logo Kiri; hak atas logo aslinya tetap milik mereka.</sub>
+<sub>A community project, not affiliated with or endorsed by the Kiri project.<br>The name "Kiri" belongs to the <a href="https://github.com/libracoder/kiri">Kiri project</a>. The kiri-mcp logo is adapted from the Kiri logo; the rights to the original stay with them.</sub>
 </div>
