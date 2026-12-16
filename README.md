@@ -17,7 +17,7 @@ Compose, Kubernetes and Linux machines, all through one MCP server.
 ![Platform](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-6B7A8C)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1B2733)](LICENSE)
 
-[Get started](#get-started) · [Tools](#tools) · [Security](#security) · [How it works](#how-it-works) · [Development](#development)
+[Get started](#get-started) · [Usage](#usage) · [Tools](#tools) · [Security](#security) · [Troubleshooting](#troubleshooting) · [How it works](#how-it-works) · [Development](#development)
 
 </div>
 
@@ -98,6 +98,82 @@ Desktop apps often run with a short `PATH`. Give the full paths instead:
 | `DOCKER_HOST` | Fallback endpoint when Kiri's socket is not found |
 
 </details>
+
+## Usage
+
+### Check the connection
+
+Restart your MCP client after adding the server, then ask:
+
+> Check the status of the Kiri engine, then run `echo hello` in a sandbox.
+
+The first part uses the `kiri` command and the second the Docker API, so this tests both connections. If one fails, see [Troubleshooting](#troubleshooting).
+
+### Ask in plain language
+
+You do not call the tools yourself. Say what you want, and the agent picks the tool:
+
+| You ask | Tool |
+|---|---|
+| "Run `python -V` in `python:3.13-alpine`" | `sandbox_exec` |
+| "Look up the latest React version with npm in a sandbox, with internet access" | `sandbox_exec` with `network: true` |
+| "Start Redis on port 6379, for this computer only" | `run_container` |
+| "Why did the `web` container stop?" | `container_logs`, `inspect` |
+| "Build an image from `/home/me/app` and call it `app:dev`" | `build_image` |
+| "Bring up the Compose project in `/home/me/app`" | `compose` |
+| "Does `nginx:latest` have known vulnerabilities?" | `scan_image` |
+| "Create an Ubuntu machine called `dev` and install git in it" | `machine` |
+
+Give absolute paths for folders on your computer. The server does not know which folder you are working in.
+
+### Run something once
+
+`sandbox_exec` is for code you want to try, test or do not trust. Only `command` is required:
+
+```json
+{
+  "command": "pip install --quiet requests && python -c 'import requests; print(requests.__version__)'",
+  "image": "python:3.13-alpine",
+  "network": true,
+  "memory_mb": 512,
+  "timeout_secs": 120
+}
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `command` | | Shell command, run with `/bin/sh -c` |
+| `image` | `alpine:latest` | Any image that contains `/bin/sh`. It is pulled if missing |
+| `network` | `false` | Internet access |
+| `memory_mb` | `256` | Memory limit, 6 to 8192 |
+| `timeout_secs` | `30` | Time limit, 1 to 600. Pulling the image does not count |
+
+Every call starts from a clean container, so files from one call are gone in the next. Put steps that depend on each other in one command.
+
+### Keep something running
+
+`run_container` is for services such as databases and web servers. They run in the background until you stop them:
+
+```json
+{
+  "image": "postgres:17",
+  "name": "db",
+  "ports": ["127.0.0.1:5432:5432"],
+  "env": { "POSTGRES_PASSWORD": "dev-only" },
+  "volumes": ["db-data:/var/lib/postgresql/data"],
+  "memory_mb": 512
+}
+```
+
+Start a port with `127.0.0.1:` to keep it on your computer. Without it, the port is open to your whole network.
+
+From there, `exec_in_container` runs commands in it, `container_logs` shows its output, and `manage_container` stops or removes it. A container must be stopped before it can be removed. The volume stays until you remove it with `manage_volume`.
+
+### Share a local service
+
+> Share port 3000 with the passcode `blue-river`, and stop sharing when I say so.
+
+`share` gives you a public address. Sign in once in a terminal first, with `kiri share login`. Without a passcode, anyone with the address can open it. Sharing ends when the MCP server closes.
 
 ## Tools
 
@@ -185,6 +261,19 @@ Suggested permissions in your MCP client:
 | Ask every time | everything else, above all `share`, `prune`, `configure`, `run_container` and `copy_files` |
 
 `inspect` and `container_logs` can reveal secrets kept in environment variables or logs.
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `Cannot reach the Kiri daemon` | Open the Kiri app or run `kiri start`, then ask again |
+| ``Cannot find the `kiri` command`` | Set `KIRI_BIN` to the full path of `kiri`, as shown in [Get started](#get-started) |
+| `timed out after 30 s, killed` | Ask for a higher `timeout_secs` |
+| `hit the 256 MB memory limit` | Ask for a higher `memory_mb` |
+| `could not pull …` | Check the image name and your connection. For a private registry, run `kiri login` in a terminal, then ask the agent to pull the image with `manage_image` first |
+| `[... N bytes omitted ...]` | The output was too long. Ask for a narrower command, such as one with `grep` or `tail` |
+
+For anything else, ask the agent to run `kiri_status` with `doctor`, or run `kiri doctor` yourself.
 
 ## How it works
 
