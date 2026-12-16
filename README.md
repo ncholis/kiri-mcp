@@ -188,14 +188,12 @@ Suggested permissions in your MCP client:
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A[AI agent] <-->|MCP over stdio| B[kiri-mcp]
-    B -->|Docker API| C[Kiri engine]
-    B -->|kiri commands| D[kiri CLI]
-    D --> C
-    C --> E[Containers]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+    <img src="assets/architecture-light.svg" alt="An AI agent talks to the kiri-mcp server over MCP stdio. sandbox_exec and the container tools call the Kiri engine through the Docker API. The other 22 tools run the kiri command, which passes the work to the engine. Sandbox containers are deleted when done; service containers keep running." width="720">
+  </picture>
+</p>
 
 - `sandbox_exec`, `list_containers`, `container_logs` and `manage_container` use the Docker API directly, with no extra process.
 - The other tools call the `kiri` command with typed arguments, never through a shell.
