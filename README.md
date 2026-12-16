@@ -245,5 +245,5 @@ src/
 ---
 
 <div align="center">
-<sub>Proyek komunitas, tidak berafiliasi dengan atau didukung oleh proyek Kiri.<br>"Kiri" adalah nama milik <a href="https://github.com/libracoder/kiri">proyek Kiri</a>. Logo kiri-mcp dibuat khusus untuk proyek ini.</sub>
+<sub>Proyek komunitas, tidak berafiliasi dengan atau didukung oleh proyek Kiri.<br>Nama "Kiri" milik <a href="https://github.com/libracoder/kiri">proyek Kiri</a>. Logo kiri-mcp diadaptasi dari logo Kiri; hak atas logo aslinya tetap milik mereka.</sub>
 </div>
